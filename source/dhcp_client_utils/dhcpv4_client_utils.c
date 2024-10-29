@@ -49,10 +49,12 @@ static int get_dhcpv4_opt_list (dhcp_params * params, dhcp_opt_list ** req_opt_l
     {
         if (strcmp(wanoe_enable, "true") == 0)
         {
+#ifndef _RDKB_GLOBAL_PRODUCT_REQ_
             // request option 122 - CableLabs Client Configuration
             add_dhcp_opt_to_list(req_opt_list, DHCPV4_OPT_122, NULL);
             // send option 125 - option value added by hal
             add_dhcp_opt_to_list(send_opt_list, DHCPV4_OPT_125, NULL);
+#endif
         }
     }
     else
