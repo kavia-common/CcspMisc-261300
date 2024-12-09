@@ -172,7 +172,7 @@ fi
 		fi
 	fi
 
-if [ "xcompleted" != "x`syscfg get cbrv2_psm_migration_v2`" ];then
+if [ "xcompleted" != "x`syscfg get cbrv2_psm_migration_v2`" ] || [ "xcompleted" == "x`syscfg get cbrv2_psm_migration_v1`" ] || [ "xcompleted" == "x`syscfg get cbrv2_psm_migration`" ] || [ "xcompleted" == "x`syscfg get cbr2_psm_migration`" ];then
 
         if [ "$MODEL_NUM" = "CGA4332COM" ];then
                 rm -rf "$MIGRATION_FILE"
