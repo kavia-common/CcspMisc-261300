@@ -127,6 +127,15 @@ AC_ARG_ENABLE([unitTestDockerSupport],
              [echo "Docker support is disabled"])
 AM_CONDITIONAL([UNIT_TEST_DOCKER_SUPPORT], [test x$UNIT_TEST_DOCKER_SUPPORT = xtrue])
 
+AC_ARG_ENABLE([dhcp_manager],
+[  --enable-dhcp_manager    Turn on dhcp_manager ],
+[case "${enableval}" in
+yes) DHCP_MANAGER_ENABLE=true ;;
+no)  DHCP_MANAGER_ENABLE=false ;;
+*) AC_MSG_ERROR([bad value ${enableval} for --enable-dhcp_manager]) ;;
+esac],[DHCP_MANAGER_ENABLE=false])
+AM_CONDITIONAL([DHCP_MANAGER_ENABLE], [test x$DHCP_MANAGER_ENABLE = xtrue])
+
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_MACRO_DIR([m4])
 
