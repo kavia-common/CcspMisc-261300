@@ -109,6 +109,7 @@ static char *EthBhaulL3Net = "dmsb.MultiLAN.EthBhaul_l3net";
 static char *ManageWiFiData = "dmsb.MultiLAN.ManageWiFi_l3net";
 #endif /*WIFI_MANAGE_SUPPORTED*/
 
+static char *l2netLinuxBridgeEnabled= "dmsb.l2net.%d.LinuxBridgeEnabled";
 static char *l3netIPaddr = "dmsb.l3net.%d.V4Addr";
 
 static char *l3netSubnetMask = "dmsb.l3net.%d.V4SubnetMask";
@@ -1176,6 +1177,14 @@ int HandlePreConfigGeneric(bridgeDetails *bridgeInfo,int InstanceNumber)
 						}
 
 					}
+            if ( 0 ==  wait_for_gre_ready(bridgeInfo->GreIfList) )
+            {
+                bridge_util_log("%s:%d, Gre status is ready\n",__FUNCTION__,__LINE__);
+            }
+            else
+            {
+                bridge_util_log("%s:%d, Gre status is NOT ready\n",__FUNCTION__,__LINE__);
+            }
 					break ;
 		case PRIVATE_LAN:
                     {
@@ -1896,15 +1905,11 @@ int CreateBrInterface()
 
     	if ( bridgeInfo->GreIfList[0] != '\0')
     	{
-			if( 1== getXfinityEnableStatus() )
-			{
-				if ( 0 ==  wait_for_gre_ready(bridgeInfo->GreIfList) )
-    		{
-                	bridgeCreated = 1 ;
-    			updateBridgeInfo(bridgeInfo,"",IF_UP_CMD,IF_GRE_BRIDGEUTIL); 				
-		     }    	
-			}
-    					
+            if( 1== getXfinityEnableStatus() )
+            {
+                bridgeCreated = 1 ;
+                updateBridgeInfo(bridgeInfo,"",IF_UP_CMD,IF_GRE_BRIDGEUTIL);
+            }
     	}
 
     	if ( bridgeInfo->ethIfList[0] != '\0')
@@ -2961,6 +2966,30 @@ void getSettings()
         	skipMoCA = 1 ;
         }
 #endif
+    char cParamName[128] = {0};
+    char *pParamVal = NULL;
+    int iRetPsmGet = CCSP_SUCCESS;
+    snprintf(cParamName,sizeof(cParamName),l2netLinuxBridgeEnabled,InstanceNumber);
+    iRetPsmGet = PSM_Get_Record_Value2(bus_handle,g_Subsystem, cParamName, NULL, &pParamVal);
+    if (iRetPsmGet == CCSP_SUCCESS)
+    {
+        bridge_util_log("%s: %s returned %s\n", __func__, cParamName, pParamVal);
+        if (!strncmp(pParamVal, "TRUE", 4))
+        {
+            bridge_util_log("Linux Bridge is enabled\n");
+            ovsEnable = 0;
+            bridgeUtilEnable = 1;
+        }
+        else
+        {
+            bridge_util_log("Linux Bridge is not enabled\n");
+        }
+        if(bus_handle != NULL)
+        {
+            ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(pParamVal);
+            pParamVal = NULL;
+        }
+    }
 }
 int HandleWifiInterface(char *Cmd_Opr)
 {
